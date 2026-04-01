@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 MUZZKY PRO - DJ Studio</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0a2e, #1a0a3e, #0a1a4e);
+            color: #fff;
+            min-height: 100vh;
+            padding: 10px;
+        }
+        .header {
+            background: rgba(26, 10, 40, 0.9);
+            border: 2px solid #ff00aa;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff00aa, #aa00ff, #00aaff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stats-bar { display: flex; gap: 15px; flex-wrap: wrap; font-size: 14px; }
+        .stat {
+            background: rgba(255, 0, 170, 0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid #ff00aa;
+        }
+        .nav { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .nav-btn {
+            background: linear-gradient(135deg, #2a1a4e, #1a0a3e);
+            border: 2px solid #aa00ff;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover, .nav-btn.active {
+            background: linear-gradient(135deg, #aa00ff, #ff00aa);
+            transform: translateY(-2px);
+        }
+        .main {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 15px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .panel {
+            background: rgba(26, 10, 40, 0.8);
+            border: 2px solid #aa00ff;
+            border-radius: 12px;
+            padding: 15px;
+            min-height: 200px;
+        }
+        .panel h2 {
+            color: #ff00aa;
+            border-bottom: 2px solid #aa00ff;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .youtube-player {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        .youtube-player iframe {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .player-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+        .player-btn {
+            flex: 1;
+            min-width: 60px;
+            padding: 10px;
+            background: linear-gradient(135deg, #00aaff, #0066cc);
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .player-btn.play { background: linear-gradient(135deg, #00ff88, #00cc66); }
+        .soundboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        .pad {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #3a2a5e, #2a1a4e);
+            border: 2px solid #ff00aa;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.1s;
+            user-select: none;
+        }
+        .pad:active {
+            background: linear-gradient(135deg, #ff00aa, #aa00ff);
+            transform: scale(0.95);
+            box-shadow: 0 0 20px rgba(255, 0, 170, 0.6);
+        }
+        .pad.scratch { border-color: #00ff88; }
+        .pad.bass { border-color: #ffaa00; }
+        .pad.hihat { border-color: #00aaff; }
+        .pad.impact { border-color: #ff4444; }
+        .mixer {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .channel {
+            background: rgba(0,0,0,0.3);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .channel-label { font-size: 11px; color: #aaa; margin-bottom: 8px; }
+        .fader {
+            width: 8px;
+            height: 100px;
+            background: linear-gradient(to top, #00aaff, #aa00ff);
+            margin: 0 auto 8px;
+            border-radius: 4px;
+            position: relative;
+            cursor: pointer;
+        }
+        .fader-thumb {
+            width: 20px;
+            height: 12px;
+            background: #fff;
+            border-radius: 3px;
+            position: absolute;
+            bottom: 70%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .knob {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3a3a5e, #2a2a4e);
+            border: 2px solid #aa00ff;
+            border-radius: 50%;
+            margin: 0 auto 8px;
+            position: relative;
+        }
+        .knob::after {
+            content: '';
+            position: absolute;
+            width: 3px;
+            height: 15px;
+            background: #ff00aa;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+        .game-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .game-card {
+            background: rgba(0,0,0,0.3);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #aa00ff;
+            cursor: pointer;
+            text-align: center;
+        }
+        .game-card:hover {
+            border-color: #ff00aa;
+            transform: translateY(-3px);
+        }
+        .chat-box {
+            height: 150px;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+        .chat-input {
+            width: 100%;
+            padding: 10px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid #aa00ff;
+            border-radius: 6px;
+            color: #fff;
+        }
+        .console {
+            background: #0a0a1e;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 11px;
+            height: 120px;
+            overflow-y: auto;
+            color: #00ff88;
+        }
+        .log-line { margin: 2px 0; }
+        .log-success { color: #00ff88; }
+        .log-info { color: #00aaff; }
+        .log-dj { color: #ffaa00; font-weight: bold; }
+        @media (max-width: 768px) {
+            .header { flex-direction: column; text-align: center; }
+            .soundboard { grid-template-columns: repeat(3, 1fr); }
+            .mixer { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <div class="logo">🎵 MUZZKY PRO</div>
+        <div class="stats-bar">
+            <span class="stat">💎 <span id="tokens">0</span> TOKENS</span>
+            <span class="stat">🎮 NÍVEL: <span id="level">🌱 Iniciante</span></span>
+            <span class="stat">🕐 <span id="clock">--:--</span></span>
+        </div>
+    </div>
+    
+    <!-- NAV -->
+    <div class="nav">
+        <button class="nav-btn active" onclick="showSection('studio')">🎛️ STUDIO</button>
+        <button class="nav-btn" onclick="showSection('games')">🎮 JOGOS</button>
+        <button class="nav-btn" onclick="showSection('zyra')">🤖 ZYRA IA</button>
+        <button class="nav-btn" onclick="showSection('loja')">🛍️ LOJA</button>
+    </div>
+    
+    <!-- MAIN -->
+    <div class="main">
+        
+        <!-- STUDIO PANEL -->
+        <div class="panel" id="section-studio">
+            <h2>🎛️ MESA DE SOM DJ</h2>
+            
+            <!-- YouTube Player -->
+            <div class="youtube-player">
+                <iframe id="ytPlayer" 
+                    src="https://www.youtube.com/embed/TWljHLKvfd4?enablejsapi=1" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+            
+            <div class="player-controls">
+                <button class="player-btn play" onclick="playMusic()">▶ PLAY</button>
+                <button class="player-btn" onclick="pauseMusic()">⏸ PAUSE</button>
+                <button class="player-btn" onclick="stopMusic()">⏹ STOP</button>
+                <button class="player-btn" onclick="toggleLoop()">🔁 LOOP</button>
+            </div>
+            
+            <h3 style="margin: 15px 0 10px; color: #ff00aa;">🎚️ SOUNDBOARD DJ</h3>
+            <div class="soundboard">
+                <div class="pad scratch" onclick="playSound('scratch')">🔊 SCRATCH</div>
+                <div class="pad bass" onclick="playSound('bass')">🔊 BASS DROP</div>
+                <div class="pad hihat" onclick="playSound('hihat')">🔊 HI-HAT</div>
+                <div class="pad impact" onclick="playSound('impact')">💥 IMPACT</div>
+                <div class="pad scratch" onclick="playSound('reverse')">🔄 REVERSE</div>
+                <div class="pad bass" onclick="playSound('siren')">🚨 SIREN</div>
+                <div class="pad hihat" onclick="playSound('snare')">🥁 SNARE</div>
+                <div class="pad impact" onclick="playSound('explosion')">💣 BOOM</div>
+                <div class="pad scratch" onclick="playSound('laser')">⚡ LASER</div>
+                <div class="pad bass" onclick="playSound('whoosh')">💨 WHOOSH</div>
+                <div class="pad hihat" onclick="playSound('clap')">👏 CLAP</div>
+                <div class="pad impact" onclick="playSound('airhorn')">📣 AIRHORN</div>
+            </div>
+            
+            <h3 style="margin: 15px 0 10px; color: #ff00aa;">🎚️ MIXER</h3>
+            <div class="mixer">
+                <div class="channel">
+                    <div class="channel-label">MUSIC</div>
+                    <div class="fader" id="fader-music" onclick="moveFader(this, 'music')">
+                        <div class="fader-thumb"></div>
+                    </div>
+                    <div class="knob"></div>
+                    <div style="font-size:11px">70%</div>
+                </div>
+                <div class="channel">
+                    <div class="channel-label">SFX</div>
+                    <div class="fader" id="fader-sfx" onclick="moveFader(this, 'sfx')">
+                        <div class="fader-thumb"></div>
+                    </div>
+                    <div class="knob"></div>
+                    <div style="font-size:11px">80%</div>
+                </div>
+                <div class="channel">
+                    <div class="channel-label">MASTER</div>
+                    <div class="fader" id="fader-master" onclick="moveFader(this, 'master')">
+                        <div class="fader-thumb"></div>
+                    </div>
+                    <div class="knob"></div>
+                    <div style="font-size:11px">90%</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- GAMES PANEL -->
+        <div class="panel" id="section-games" style="display:none;">
+            <h2>🎮 JOGOS MUZZKY</h2>
+            <div class="game-grid">
+                <div class="game-card" onclick="startGame('wordsearch')">
+                    <div style="font-size:24px;">🔤</div>
+                    <div>Caça-Palavras</div>
+                    <div style="color:#00ff88; font-size:11px;">+10 tokens/palavra</div>
+                </div>
+                <div class="game-card" onclick="startGame('spotdiff')">
+                    <div style="font-size:24px;">🔍</div>
+                    <div>7 Erros</div>
+                    <div style="color:#00ff88; font-size:11px;">+15 tokens/erro</div>
+                </div>
+                <div class="game-card" onclick="startGame('rhythm')">
+                    <div style="font-size:24px;">🥁</div>
+                    <div>Ritmo</div>
+                    <div style="color:#00ff88; font-size:11px;">+20 tokens/nível</div>
+                </div>
+                <div class="game-card" onclick="startGame('memory')">
+                    <div style="font-size:24px;">🧠</div>
+                    <div>Memória</div>
+                    <div style="color:#00ff88; font-size:11px;">+25 tokens/par</div>
+                </div>
+            </div>
+            <div class="console" id="gameConsole">
+                <div class="log-line log-info">[INFO] Selecione um jogo para começar!</div>
+            </div>
+        </div>
+        
+        <!-- ZYRA IA PANEL -->
+        <div class="panel" id="section-zyra" style="display:none;">
+            <h2>🤖 ZYRA IA • GRÁTIS</h2>
+            <div class="chat-box" id="chatBox">
+                <div class="log-line log-success">👋 Oi! Sou a Zyra, sua amiga gamer do MUZZKY! 🔥</div>
+            </div>
+            <input type="text" class="chat-input" id="chatInput" placeholder="Digite sua mensagem..." onkeypress="if(event.key==='Enter')sendChat()">
+            <button class="nav-btn" style="width:100%; margin-top:10px;" onclick="sendChat()">Enviar →</button>
+        </div>
+        
+        <!-- LOJA PANEL -->
+        <div class="panel" id="section-loja" style="display:none;">
+            <h2>🛍️ LOJA DE TOKENS</h2>
+            <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; margin-bottom:15px;">
+                <div style="font-size:24px; color:#00ff88;">💎 <span id="saldoLoja">0</span> TOKENS</div>
+            </div>
+            <div style="background:linear-gradient(135deg, #2a1a4e, #1a0a3e); padding:15px; border-radius:8px; border:2px solid #ff00aa; margin-bottom:10px;">
+                <div style="color:#ff00aa;">👑 MENSALISTA - R$14,99/mês</div>
+                <div style="font-size:12px; color:#aaa; margin:10px 0;">✅ 1.000 tokens/dia ✅ IA completa</div>
+                <button class="nav-btn" style="width:100%" onclick="comprar('mensalista')">ASSINAR</button>
+            </div>
+            <div style="background:linear-gradient(135deg, #1a2a4e, #0a1a3e); padding:15px; border-radius:8px; border:2px solid #00aaff;">
+                <div style="color:#00aaff;">💰 AVULSO - R$2,00</div>
+                <div style="font-size:12px; color:#aaa; margin:10px 0;">1.000 tokens • Uso único</div>
+                <button class="nav-btn" style="width:100%; background:linear-gradient(135deg, #00aaff, #0066cc);" onclick="comprar('avulso')">COMPRAR</button>
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        // ============ CONFIG ============
+        let tokens = 0;
+        let currentSection = 'studio';
+        let ytPlayer = null;
+        let isLooping = false;
+        let masterVolume = 0.9;
+        let sfxVolume = 0.8;
+        
+        // ============ INIT ============
+        window.onload = function() {
+            updateClock();
+            setInterval(updateClock, 1000);
+            loadYouTubeAPI();
+            initWebAudio();
+            log('🎵 MUZZKY PRO carregado!', 'success');
+        };
+        
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = now.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+        }
+        
+        function showSection(section) {
+            ['studio','games','zyra','loja'].forEach(s => {
+                document.getElementById('section-'+s).style.display = 'none';
+            });
+            document.getElementById('section-'+section).style.display = 'block';
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            currentSection = section;
+            log(`📁 Navegando para: ${section.toUpperCase()}`, 'info');
+        }
+        
+        // ============ YOUTUBE PLAYER ============
+        function loadYouTubeAPI() {
+            const tag = document.createElement('script');
+            tag.src = "https://www.youtube.com/iframe_api";
+            document.head.appendChild(tag);
+        }
+        
+        function onYouTubeIframeAPIReady() {
+            ytPlayer = new YT.Player('ytPlayer', {
+                events: {
+                    'onReady': onPlayerReady,
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+        
+        function onPlayerReady(event) { log('▶ Player YouTube pronto!', 'success'); }
+        function onPlayerStateChange(event) {
+            if (event.data === YT.PlayerState.ENDED && isLooping) {
+                ytPlayer.seekTo(0);
+                ytPlayer.playVideo();
+            }
+        }
+        
+        function playMusic() {
+            if (ytPlayer && ytPlayer.playVideo) {
+                ytPlayer.playVideo();
+                log('🎵 Tocando: "Música Foda" 🎧', 'dj');
+                addTokens(2);
+            }
+        }
+        function pauseMusic() {
+            if (ytPlayer && ytPlayer.pauseVideo) {
+                ytPlayer.pauseVideo();
+                log('⏸ Música pausada', 'info');
+            }
+        }
+        function stopMusic() {
+            if (ytPlayer && ytPlayer.stopVideo) {
+                ytPlayer.stopVideo();
+                ytPlayer.seekTo(0);
+                log('⏹ Música parada', 'info');
+            }
+        }
+        function toggleLoop() {
+            isLooping = !isLooping;
+            log(`🔁 Loop: ${isLooping ? 'ATIVADO' : 'DESATIVADO'}`, 'info');
+        }
+        
+        // ============ WEB AUDIO API (SFX) ============
+        let audioCtx = null;
+        function initWebAudio() {
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                log('🔊 Sistema de áudio inicializado', 'success');
+            } catch(e) { log('⚠ Web Audio não suportado', 'error'); }
+        }
+        
+        function playSound(type) {
+            if (!audioCtx) initWebAudio();
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            
+            // Visual feedback
+            const pad = event.target;
+            pad.classList.add('active');
+            setTimeout(() => pad.classList.remove('active'), 150);
+            
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+            gainNode.gain.setValueAtTime(sfxVolume * masterVolume, now);
+            
+            switch(type) {
+                case 'scratch':
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(800, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(200, now + 0.15);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                    oscillator.start(now); oscillator.stop(now + 0.15);
+                    log('🔊 SCRATCH!', 'dj'); break;
+                case 'bass':
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(60, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(40, now + 0.3);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    oscillator.start(now); oscillator.stop(now + 0.3);
+                    log('🔊 BASS DROP! 💥', 'dj'); addTokens(5); break;
+                case 'hihat':
+                    oscillator.type = 'square';
+                    oscillator.frequency.setValueAtTime(8000, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                    oscillator.start(now); oscillator.stop(now + 0.05);
+                    log('🔊 HI-HAT!', 'dj'); break;
+                case 'impact':
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(200, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(50, now + 0.2);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                    oscillator.start(now); oscillator.stop(now + 0.2);
+                    log('💥 IMPACT! 🔥', 'dj'); addTokens(3); break;
+                case 'reverse':
+                    oscillator.type = 'triangle';
+                    oscillator.frequency.setValueAtTime(200, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(1200, now + 0.2);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                    oscillator.start(now); oscillator.stop(now + 0.2);
+                    log('🔄 REVERSE!', 'dj'); break;
+                case 'siren':
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(400, now);
+                    oscillator.frequency.linearRampToValueAtTime(800, now + 0.1);
+                    oscillator.frequency.linearRampToValueAtTime(400, now + 0.2);
+                    oscillator.frequency.linearRampToValueAtTime(800, now + 0.3);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    oscillator.start(now); oscillator.stop(now + 0.3);
+                    log('🚨 SIREN! 🚨', 'dj'); break;
+                case 'snare':
+                    oscillator.type = 'triangle';
+                    oscillator.frequency.setValueAtTime(400, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    oscillator.start(now); oscillator.stop(now + 0.1);
+                    log('🥁 SNARE!', 'dj'); break;
+                case 'explosion':
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(100, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(20, now + 0.4);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    oscillator.start(now); oscillator.stop(now + 0.4);
+                    log('💣 BOOM! 💥', 'dj'); addTokens(10); break;
+                case 'laser':
+                    oscillator.type = 'square';
+                    oscillator.frequency.setValueAtTime(1200, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(200, now + 0.15);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                    oscillator.start(now); oscillator.stop(now + 0.15);
+                    log('⚡ LASER! 🔫', 'dj'); break;
+                case 'whoosh':
+                    oscillator.type = 'triangle';
+                    oscillator.frequency.setValueAtTime(300, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(1500, now + 0.2);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                    oscillator.start(now); oscillator.stop(now + 0.2);
+                    log('💨 WHOOSH! 🌪️', 'dj'); break;
+                case 'clap':
+                    for(let i = 0; i < 3; i++) {
+                        const clapOsc = audioCtx.createOscillator();
+                        const clapGain = audioCtx.createGain();
+                        clapOsc.type = 'square';
+                        clapOsc.frequency.value = 800 + Math.random() * 400;
+                        clapOsc.connect(clapGain);
+                        clapGain.connect(audioCtx.destination);
+                        const clapTime = now + i * 0.02;
+                        clapGain.gain.setValueAtTime(sfxVolume * masterVolume * 0.7, clapTime);
+                        clapGain.gain.exponentialRampToValueAtTime(0.01, clapTime + 0.03);
+                        clapOsc.start(clapTime); clapOsc.stop(clapTime + 0.03);
+                    }
+                    log('👏 CLAP! 👏', 'dj'); break;
+                case 'airhorn':
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(600, now);
+                    oscillator.frequency.linearRampToValueAtTime(900, now + 0.1);
+                    oscillator.frequency.linearRampToValueAtTime(600, now + 0.2);
+                    gainNode.gain.setValueAtTime(sfxVolume * masterVolume, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    oscillator.start(now); oscillator.stop(now + 0.3);
+                    log('📣 AIRHORN! 🎉', 'dj'); addTokens(7); break;
+            }
+            if (Math.random() > 0.7) addTokens(1);
+        }
+        
+        // ============ MIXER ============
+        function moveFader(element, channel) {
+            const rect = element.getBoundingClientRect();
+            const y = rect.bottom - event.clientY;
+            const percent = Math.max(0, Math.min(100, (y / rect.height) * 100));
+            element.querySelector('.fader-thumb').style.bottom = percent + '%';
+            if (channel === 'master') { masterVolume = percent / 100; log(`🎚️ MASTER: ${Math.round(percent)}%`, 'info'); }
+            else if (channel === 'sfx') { sfxVolume = percent / 100; log(`🎚️ SFX: ${Math.round(percent)}%`, 'info'); }
+            element.parentElement.querySelector('div:last-child').textContent = Math.round(percent) + '%';
+        }
+        
+        // ============ TOKENS ============
+        function addTokens(amount) {
+            tokens += amount;
+            document.getElementById('tokens').textContent = tokens;
+            document.getElementById('saldoLoja').textContent = tokens;
+            log(`💎 +${amount} tokens! Total: ${tokens}`, 'success');
+            if (tokens >= 100 && document.getElementById('level').textContent.includes('Iniciante')) {
+                document.getElementById('level').textContent = '🌿 Aprendiz';
+                log('🎉 LEVEL UP! 🌿 Aprendiz', 'success');
+            }
+            if (tokens >= 500 && document.getElementById('level').textContent.includes('Aprendiz')) {
+                document.getElementById('level').textContent = '🌳 Intermediário';
+                log('🎉 LEVEL UP! 🌳 Intermediário', 'success');
+            }
+        }
+        
+        // ============ GAMES ============
+        function startGame(game) {
+            const games = {
+                'wordsearch': '🔤 Caça-Palavras iniciado!',
+                'spotdiff': '🔍 7 Erros iniciado!',
+                'rhythm': '🥁 Jogo de Ritmo iniciado!',
+                'memory': '🧠 Memória iniciado!'
+            };
+            log(games[game] || '🎮 Jogo iniciado!', 'success');
+            addTokens(5);
+        }
+        
+        // ============ ZYRA CHAT ============
+        function sendChat() {
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+            const chatBox = document.getElementById('chatBox');
+            chatBox.innerHTML += `<div style="color:#fff; text-align:right;">👤 ${msg}</div>`;
+            input.value = '';
+            setTimeout(() => {
+                const responses = [
+                    "🔥 Boa! Bora jogar?",
+                    "💎 Quer mais tokens? Usa o soundboard!",
+                    "🎵 Curtiu a música?",
+                    "🤖 Sou a Zyra, tô aqui pra ajudar!",
+                    "🎮 Já experimentou os jogos?"
+                ];
+                const reply = responses[Math.floor(Math.random() * responses.length)];
+                chatBox.innerHTML += `<div class="log-line log-success">🤖 ${reply}</div>`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+                addTokens(1);
+            }, 800);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+        
+        // ============ LOJA ============
+        function comprar(plano) {
+            log(`🛒 Comprando ${plano}...`, 'info');
+            setTimeout(() => { addTokens(1000); log(`✅ ${plano} ativado! +1000 tokens`, 'success'); }, 1500);
+        }
+        
+        // ============ LOG ============
+        function log(msg, type = 'info') {
+            const consoleEl = document.getElementById('gameConsole');
+            const line = document.createElement('div');
+            line.className = `log-line log-${type}`;
+            line.textContent = `[${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}] ${msg}`;
+            consoleEl.appendChild(line);
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+        
+        // ============ KEYBOARD SHORTCUTS ============
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '1' && e.key <= '9' && currentSection === 'studio') {
+                const pads = document.querySelectorAll('.pad');
+                if (pads[e.key - 1]) pads[e.key - 1].click();
+            }
+            if (e.key === ' ' && currentSection === 'studio') {
+                e.preventDefault();
+                if (ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) pauseMusic();
+                else playMusic();
+            }
+        });
+    </script>
+</body>
+</html>
